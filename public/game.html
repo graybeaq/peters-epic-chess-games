@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Online — Arena</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css"
+  />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #141b29;
+      --card-border: #243044;
+      --surface: #0e1420;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.14);
+      --warning-border: rgba(251, 191, 36, 0.35);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.12);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.1), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.09), transparent 45%),
+        var(--bg);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(20, 27, 41, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--primary);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .user-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #1a2335;
+      border-color: #364766;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: transparent;
+      color: #06281e;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.22);
+      border-color: var(--danger);
+    }
+
+    .main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 26px 24px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .board-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+    }
+
+    .status-pill.check {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .status-pill.gameover {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .turn-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid #64748b;
+      flex-shrink: 0;
+    }
+
+    .turn-swatch.white {
+      background: #f8fafc;
+    }
+
+    .turn-swatch.black {
+      background: #0f172a;
+    }
+
+    .match-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .match-banner strong {
+      color: var(--primary);
+    }
+
+    .gameover-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .gameover-banner.loss {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .gameover-banner.draw {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .board-wrapper {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    #board .board-b72b1 {
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    #board .white-1e1d7 {
+      background-color: #e2e8f0;
+      color: #475569;
+    }
+
+    #board .black-3c85d {
+      background-color: #4b6584;
+      color: #e2e8f0;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-muted {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .matchmaking-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+
+    .conn-dot.online {
+      background: var(--primary);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+    }
+
+    .conn-dot.searching {
+      background: var(--warning);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+    }
+
+    .match-btn {
+      width: 100%;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+    }
+
+    .match-feedback {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+      min-height: 16px;
+    }
+
+    /* Friends panel */
+    .friend-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .friend-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .friend-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+    }
+
+    .friend-feedback {
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .friend-feedback.error {
+      color: var(--danger);
+    }
+
+    .friend-feedback.success {
+      color: var(--success);
+    }
+
+    .sub-heading {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin: 12px 0 7px;
+    }
+
+    .friend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
+    .friend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      font-size: 0.86rem;
+    }
+
+    .friend-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .friend-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .friend-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #475569;
+      flex-shrink: 0;
+    }
+
+    .status-dot.online {
+      background: var(--primary);
+      box-shadow: 0 0 7px rgba(16, 185, 129, 0.75);
+    }
+
+    .list-empty {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 8px 4px;
+    }
+
+    /* Move history */
+    .moves-list {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      height: 200px;
+      overflow-y: auto;
+      padding: 10px;
+      font-size: 0.86rem;
+    }
+
+    .moves-empty {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 12px;
+    }
+
+    .move-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 1fr;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .move-row:nth-child(odd) {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .move-num {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .move-san {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .pgn-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      max-height: 70px;
+      overflow-y: auto;
+      word-break: break-word;
+    }
+
+    .pgn-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    /* Invite Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 15, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+
+    .modal-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--primary);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 940px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar-inner {
+        padding: 12px 16px;
+      }
+
+      .main {
+        padding: 18px 14px 28px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">&#9816;</div>
+          <div>
+            <div class="brand-title">Chess Online</div>
+            <div class="brand-subtitle">Multiplayer Arena</div>
+          </div>
+        </div>
+
+        <div class="user-controls">
+          <div class="user-badge">
+            <span class="user-dot" aria-hidden="true"></span>
+            <span id="nav-username">Player</span>
+          </div>
+          <button type="button" class="btn" id="logout-btn">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card">
+        <div class="board-header">
+          <div class="status-pill" id="status-pill">
+            <span class="turn-swatch white" id="turn-swatch" aria-hidden="true"></span>
+            <span id="status-text">White to move</span>
+          </div>
+          <div class="board-actions">
+            <button type="button" class="btn btn-danger hidden" id="resign-btn">Resign</button>
+            <button type="button" class="btn" id="reset-btn">Reset Board</button>
+          </div>
+        </div>
+
+        <div class="match-banner hidden" id="match-banner">
+          <span id="match-info-text">Playing vs Opponent</span>
+          <span class="badge-muted" id="match-color-badge">White</span>
+        </div>
+
+        <div class="gameover-banner hidden" id="gameover-banner">
+          <span id="gameover-text">Game Over</span>
+          <button type="button" class="btn btn-sm" id="practice-btn">Local Practice</button>
+        </div>
+
+        <div class="board-wrapper">
+          <div id="board"></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card">
+          <h2 class="panel-title">
+            Online Matchmaking
+            <span class="badge-muted" id="mode-badge">Local Practice</span>
+          </h2>
+          <div class="matchmaking-status">
+            <span class="conn-dot" id="conn-dot" aria-hidden="true"></span>
+            <span id="connection-status">Connecting to server...</span>
+          </div>
+          <button type="button" class="btn btn-primary match-btn" id="find-match-btn">
+            Find Match
+          </button>
+          <p class="match-feedback" id="match-feedback"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="panel-title">
+            Friends
+            <span class="badge-muted" id="friends-count">0 online</span>
+          </h2>
+
+          <form class="friend-form" id="add-friend-form">
+            <input
+              type="text"
+              class="friend-input"
+              id="friend-username-input"
+              placeholder="Username to add..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary btn-sm" id="add-friend-btn">
+              Add Friend
+            </button>
+          </form>
+          <div class="friend-feedback hidden" id="friend-feedback"></div>
+
+          <div class="hidden" id="incoming-section">
+            <div class="sub-heading">Incoming Requests</div>
+            <div class="friend-list" id="incoming-requests-list"></div>
+          </div>
+
+          <div class="sub-heading">Friends List</div>
+          <div class="friend-list" id="friends-list">
+            <div class="list-empty">No friends added yet.</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="panel-title">
+            Move History
+            <span class="badge-muted" id="move-count">0 moves</span>
+          </h2>
+          <div class="moves-list" id="move-history">
+            <div class="moves-empty">No moves yet. Drag a white piece to begin.</div>
+          </div>
+          <div class="pgn-box">
+            <span class="pgn-label">PGN</span>
+            <span id="pgn-output">—</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="invite-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">&#9816;</div>
+      <h3 class="modal-title">Game Challenge</h3>
+      <p class="modal-desc" id="invite-modal-text">Someone challenged you to a chess match!</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="decline-invite-btn">Decline</button>
+        <button type="button" class="btn btn-primary" id="accept-invite-btn">Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module">
+    import { Chess } from '/vendor/chess.js';
+
+    const appEl = document.getElementById('app');
+    const navUsernameEl = document.getElementById('nav-username');
+    const logoutBtn = document.getElementById('logout-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const resignBtn = document.getElementById('resign-btn');
+    const practiceBtn = document.getElementById('practice-btn');
+
+    const statusPill = document.getElementById('status-pill');
+    const turnSwatch = document.getElementById('turn-swatch');
+    const statusText = document.getElementById('status-text');
+    const matchBanner = document.getElementById('match-banner');
+    const matchInfoText = document.getElementById('match-info-text');
+    const matchColorBadge = document.getElementById('match-color-badge');
+    const gameoverBanner = document.getElementById('gameover-banner');
+    const gameoverText = document.getElementById('gameover-text');
+
+    const modeBadge = document.getElementById('mode-badge');
+    const connDot = document.getElementById('conn-dot');
+    const connectionStatusEl = document.getElementById('connection-status');
+    const findMatchBtn = document.getElementById('find-match-btn');
+    const matchFeedbackEl = document.getElementById('match-feedback');
+
+    const addFriendForm = document.getElementById('add-friend-form');
+    const friendUsernameInput = document.getElementById('friend-username-input');
+    const addFriendBtn = document.getElementById('add-friend-btn');
+    const friendFeedbackEl = document.getElementById('friend-feedback');
+    const friendsCountEl = document.getElementById('friends-count');
+    const incomingSectionEl = document.getElementById('incoming-section');
+    const incomingRequestsListEl = document.getElementById('incoming-requests-list');
+    const friendsListEl = document.getElementById('friends-list');
+
+    const moveHistoryEl = document.getElementById('move-history');
+    const moveCountEl = document.getElementById('move-count');
+    const pgnOutputEl = document.getElementById('pgn-output');
+
+    const inviteModal = document.getElementById('invite-modal');
+    const inviteModalText = document.getElementById('invite-modal-text');
+    const acceptInviteBtn = document.getElementById('accept-invite-btn');
+    const declineInviteBtn = document.getElementById('decline-invite-btn');
+
+    function getToken() {
+      return localStorage.getItem('token');
+    }
+
+    function clearSessionAndRedirect() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+      window.location.replace('/index.html');
+    }
+
+    async function apiFetch(url, options = {}) {
+      const token = getToken();
+      const headers = {
+        ...(options.headers || {}),
+        Authorization: `Bearer ${token}`
+      };
+      if (options.body && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const response = await fetch(url, { ...options, headers });
+      if (response.status === 401) {
+        clearSessionAndRedirect();
+        throw new Error('Unauthorized');
+      }
+      return response;
+    }
+
+    async function verifySession() {
+      const token = getToken();
+      if (!token) {
+        clearSessionAndRedirect();
+        return null;
+      }
+
+      try {
+        const response = await fetch('/api/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok) {
+          clearSessionAndRedirect();
+          return null;
+        }
+        const user = await response.json();
+        localStorage.setItem('username', user.username);
+        return user;
+      } catch (err) {
+        clearSessionAndRedirect();
+        return null;
+      }
+    }
+
+    function initArena(user) {
+      navUsernameEl.textContent = user.username;
+      appEl.classList.remove('hidden');
+
+      const game = new Chess();
+      let board = null;
+      let gameMode = 'local'; // 'local' | 'pvp'
+      let currentRoomId = null;
+      let playerColor = 'w';
+      let opponentUsername = '';
+      let pvpGameOver = false;
+      let isSearching = false;
+      let lastConfirmedFen = game.fen();
+      let friendsState = [];
+      let pendingIncomingInvite = null;
+
+      const socket = io({
+        auth: { token: getToken() }
+      });
+
+      function setFriendFeedback(message, type) {
+        if (!message) {
+          friendFeedbackEl.textContent = '';
+          friendFeedbackEl.className = 'friend-feedback hidden';
+          return;
+        }
+        friendFeedbackEl.textContent = message;
+        friendFeedbackEl.className = `friend-feedback ${type}`;
+      }
+
+      function updateStatusUI(statusOverride = null) {
+        const turn = game.turn();
+        const moveColor = turn === 'w' ? 'White' : 'Black';
+
+        turnSwatch.className = `turn-swatch ${turn === 'w' ? 'white' : 'black'}`;
+        statusPill.className = 'status-pill';
+
+        if (statusOverride) {
+          statusText.textContent = statusOverride.pillText;
+          if (statusOverride.pillClass) {
+            statusPill.classList.add(statusOverride.pillClass);
+          }
+          return;
+        }
+
+        if (game.isCheckmate()) {
+          const winner = turn === 'w' ? 'Black' : 'White';
+          statusText.textContent = `Checkmate! ${winner} wins`;
+          statusPill.classList.add('gameover');
+        } else if (game.isStalemate()) {
+          statusText.textContent = 'Draw — Stalemate';
+          statusPill.classList.add('gameover');
+        } else if (game.isThreefoldRepetition()) {
+          statusText.textContent = 'Draw — Threefold repetition';
+          statusPill.classList.add('gameover');
+        } else if (game.isInsufficientMaterial()) {
+          statusText.textContent = 'Draw — Insufficient material';
+          statusPill.classList.add('gameover');
+        } else if (game.isDraw()) {
+          statusText.textContent = 'Draw — 50-move rule';
+          statusPill.classList.add('gameover');
+        } else if (game.inCheck()) {
+          statusText.textContent = `${moveColor} to move — Check!`;
+          statusPill.classList.add('check');
+        } else {
+          statusText.textContent = `${moveColor} to move`;
+        }
+      }
+
+      function updateMoveHistory(historyList = game.history(), pgnText = game.pgn()) {
+        const plyCount = historyList.length;
+        moveCountEl.textContent = `${plyCount} ${plyCount === 1 ? 'move' : 'moves'}`;
+
+        moveHistoryEl.replaceChildren();
+        if (plyCount === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'moves-empty';
+          empty.textContent =
+            gameMode === 'pvp'
+              ? 'Match started! Waiting for the first move.'
+              : 'No moves yet. Drag a white piece to begin.';
+          moveHistoryEl.appendChild(empty);
+          pgnOutputEl.textContent = '—';
+          return;
+        }
+
+        for (let i = 0; i < plyCount; i += 2) {
+          const row = document.createElement('div');
+          row.className = 'move-row';
+
+          const num = document.createElement('span');
+          num.className = 'move-num';
+          num.textContent = `${Math.floor(i / 2) + 1}.`;
+
+          const whiteMove = document.createElement('span');
+          whiteMove.className = 'move-san';
+          whiteMove.textContent = historyList[i];
+
+          const blackMove = document.createElement('span');
+          blackMove.className = 'move-san';
+          blackMove.textContent = historyList[i + 1] || '';
+
+          row.append(num, whiteMove, blackMove);
+          moveHistoryEl.appendChild(row);
+        }
+
+        moveHistoryEl.scrollTop = moveHistoryEl.scrollHeight;
+        pgnOutputEl.textContent = pgnText || '—';
+      }
+
+      function showGameOverBanner(message, variant = 'win') {
+        gameoverText.textContent = message;
+        gameoverBanner.className = 'gameover-banner';
+        if (variant === 'loss') gameoverBanner.classList.add('loss');
+        if (variant === 'draw') gameoverBanner.classList.add('draw');
+      }
+
+      function hideGameOverBanner() {
+        gameoverBanner.classList.add('hidden');
+      }
+
+      function enterLocalMode() {
+        gameMode = 'local';
+        currentRoomId = null;
+        playerColor = 'w';
+        opponentUsername = '';
+        pvpGameOver = false;
+
+        game.reset();
+        lastConfirmedFen = game.fen();
+        board.orientation('white');
+        board.start();
+
+        modeBadge.textContent = 'Local Practice';
+        matchBanner.classList.add('hidden');
+        hideGameOverBanner();
+        resignBtn.classList.add('hidden');
+        resetBtn.classList.remove('hidden');
+        findMatchBtn.disabled = false;
+        findMatchBtn.textContent = 'Find Match';
+        isSearching = false;
+
+        updateStatusUI();
+        updateMoveHistory();
+      }
+
+      function renderFriends(friends, incomingRequests) {
+        friendsState = friends;
+        const onlineCount = friends.filter((f) => f.online).length;
+        friendsCountEl.textContent = `${onlineCount} online`;
+
+        // Incoming requests
+        incomingRequestsListEl.replaceChildren();
+        if (incomingRequests.length > 0) {
+          incomingSectionEl.classList.remove('hidden');
+          for (const req of incomingRequests) {
+            const item = document.createElement('div');
+            item.className = 'friend-item';
+
+            const info = document.createElement('div');
+            info.className = 'friend-identity';
+            const name = document.createElement('span');
+            name.className = 'friend-name';
+            name.textContent = req.username;
+            info.appendChild(name);
+
+            const actions = document.createElement('div');
+            actions.className = 'friend-actions';
+
+            const acceptBtn = document.createElement('button');
+            acceptBtn.type = 'button';
+            acceptBtn.className = 'btn btn-primary btn-sm';
+            acceptBtn.textContent = 'Accept';
+            acceptBtn.addEventListener('click', () => handleRequestAction('/api/friends/accept', req.requestId));
+
+            const declineBtn = document.createElement('button');
+            declineBtn.type = 'button';
+            declineBtn.className = 'btn btn-sm';
+            declineBtn.textContent = 'Decline';
+            declineBtn.addEventListener('click', () => handleRequestAction('/api/friends/decline', req.requestId));
+
+            actions.append(acceptBtn, declineBtn);
+            item.append(info, actions);
+            incomingRequestsListEl.appendChild(item);
+          }
+        } else {
+          incomingSectionEl.classList.add('hidden');
+        }
+
+        // Accepted friends
+        friendsListEl.replaceChildren();
+        if (friends.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'list-empty';
+          empty.textContent = 'No friends added yet.';
+          friendsListEl.appendChild(empty);
+          return;
+        }
+
+        for (const friend of friends) {
+          const item = document.createElement('div');
+          item.className = 'friend-item';
+
+          const info = document.createElement('div');
+          info.className = 'friend-identity';
+
+          const dot = document.createElement('span');
+          dot.className = `status-dot${friend.online ? ' online' : ''}`;
+          dot.title = friend.online ? 'Online' : 'Offline';
+
+          const name = document.createElement('span');
+          name.className = 'friend-name';
+          name.textContent = friend.username;
+
+          info.append(dot, name);
+
+          const actions = document.createElement('div');
+          actions.className = 'friend-actions';
+
+          if (friend.online) {
+            const challengeBtn = document.createElement('button');
+            challengeBtn.type = 'button';
+            challengeBtn.className = 'btn btn-sm';
+            challengeBtn.textContent = 'Challenge';
+            challengeBtn.disabled = gameMode === 'pvp' && !pvpGameOver;
+            challengeBtn.addEventListener('click', () => {
+              socket.emit('sendInvite', { targetUserId: friend.id });
+            });
+            actions.appendChild(challengeBtn);
+          } else {
+            const offlineTag = document.createElement('span');
+            offlineTag.className = 'badge-muted';
+            offlineTag.textContent = 'Offline';
+            actions.appendChild(offlineTag);
+          }
+
+          item.append(info, actions);
+          friendsListEl.appendChild(item);
+        }
+      }
+
+      async function loadFriends() {
+        try {
+          const response = await apiFetch('/api/friends');
+          if (!response.ok) return;
+          const data = await response.json();
+          renderFriends(data.friends || [], data.incomingRequests || []);
+        } catch (err) {
+          // Handled by apiFetch on 401
+        }
+      }
+
+      async function handleRequestAction(endpoint, requestId) {
+        setFriendFeedback('', '');
+        try {
+          const response = await apiFetch(endpoint, {
+            method: 'POST',
+            body: JSON.stringify({ requestId })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            setFriendFeedback(data.error || 'Action failed.', 'error');
+            return;
+          }
+          setFriendFeedback(data.message || 'Updated.', 'success');
+          await loadFriends();
+        } catch (err) {
+          setFriendFeedback('Could not update friend request.', 'error');
+        }
+      }
+
+      addFriendForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        setFriendFeedback('', '');
+
+        const username = friendUsernameInput.value.trim();
+        if (!username) {
+          setFriendFeedback('Please enter a username.', 'error');
+          return;
+        }
+
+        addFriendBtn.disabled = true;
+        try {
+          const response = await apiFetch('/api/friends/request', {
+            method: 'POST',
+            body: JSON.stringify({ username })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            setFriendFeedback(data.error || 'Could not send request.', 'error');
+            return;
+          }
+
+          friendUsernameInput.value = '';
+          setFriendFeedback(data.message || 'Friend request sent.', 'success');
+        } catch (err) {
+          setFriendFeedback('Network error while sending request.', 'error');
+        } finally {
+          addFriendBtn.disabled = false;
+        }
+      });
+
+      function showInviteModal(fromUserId, fromUsername) {
+        pendingIncomingInvite = { fromUserId, fromUsername };
+        inviteModalText.textContent = `${fromUsername} challenged you to a live chess match!`;
+        inviteModal.classList.remove('hidden');
+      }
+
+      function hideInviteModal() {
+        pendingIncomingInvite = null;
+        inviteModal.classList.add('hidden');
+      }
+
+      acceptInviteBtn.addEventListener('click', () => {
+        if (!pendingIncomingInvite) return;
+        socket.emit('respondInvite', {
+          fromUserId: pendingIncomingInvite.fromUserId,
+          accepted: true
+        });
+        hideInviteModal();
+      });
+
+      declineInviteBtn.addEventListener('click', () => {
+        if (!pendingIncomingInvite) return;
+        socket.emit('respondInvite', {
+          fromUserId: pendingIncomingInvite.fromUserId,
+          accepted: false
+        });
+        hideInviteModal();
+      });
+
+      // Board interaction
+      function onDragStart(source, piece) {
+        if (game.isGameOver()) return false;
+
+        if (gameMode === 'pvp') {
+          if (pvpGameOver) return false;
+          if (game.turn() !== playerColor) return false;
+          if (playerColor === 'w' && piece.startsWith('b')) return false;
+          if (playerColor === 'b' && piece.startsWith('w')) return false;
+          return true;
+        }
+
+        if (
+          (game.turn() === 'w' && piece.startsWith('b')) ||
+          (game.turn() === 'b' && piece.startsWith('w'))
+        ) {
+          return false;
+        }
+      }
+
+      function onDrop(source, target) {
+        if (source === target) return 'snapback';
+
+        if (gameMode === 'pvp') {
+          const preview = new Chess(game.fen());
+          try {
+            preview.move({ from: source, to: target, promotion: 'q' });
+          } catch (err) {
+            return 'snapback';
+          }
+
+          // Optimistically move locally for smooth drag-and-drop; server 'moveMade' confirms
+          game.load(preview.fen());
+          socket.emit('makeMove', {
+            roomId: currentRoomId,
+            from: source,
+            to: target,
+            promotion: 'q'
+          });
+          return;
+        }
+
+        try {
+          game.move({
+            from: source,
+            to: target,
+            promotion: 'q'
+          });
+        } catch (err) {
+          return 'snapback';
+        }
+
+        updateStatusUI();
+        updateMoveHistory();
+      }
+
+      function onSnapEnd() {
+        board.position(game.fen());
+      }
+
+      board = window.Chessboard('board', {
+        draggable: true,
+        position: 'start',
+        pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+        onDragStart,
+        onDrop,
+        onSnapEnd
+      });
+
+      window.addEventListener('resize', () => {
+        if (board) board.resize();
+      });
+
+      resetBtn.addEventListener('click', enterLocalMode);
+      practiceBtn.addEventListener('click', enterLocalMode);
+
+      resignBtn.addEventListener('click', () => {
+        if (gameMode !== 'pvp' || pvpGameOver || !currentRoomId) return;
+        socket.emit('resign', { roomId: currentRoomId });
+      });
+
+      findMatchBtn.addEventListener('click', () => {
+        if (gameMode === 'pvp' && !pvpGameOver) return;
+
+        if (isSearching) {
+          socket.emit('cancelMatch');
+          return;
+        }
+
+        matchFeedbackEl.textContent = '';
+        socket.emit('findMatch');
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        socket.disconnect();
+        clearSessionAndRedirect();
+      });
+
+      // Socket.IO events
+      socket.on('connect', () => {
+        connDot.className = 'conn-dot online';
+        connectionStatusEl.textContent = 'Connected — Online';
+        loadFriends();
+      });
+
+      socket.on('connect_error', (err) => {
+        connDot.className = 'conn-dot';
+        connectionStatusEl.textContent = 'Disconnected from server';
+        if (err && err.message && err.message.toLowerCase().includes('unauthorized')) {
+          clearSessionAndRedirect();
+        }
+      });
+
+      socket.on('disconnect', () => {
+        connDot.className = 'conn-dot';
+        connectionStatusEl.textContent = 'Disconnected from server';
+        isSearching = false;
+        if (gameMode !== 'pvp' || pvpGameOver) {
+          findMatchBtn.textContent = 'Find Match';
+        }
+      });
+
+      socket.on('friendUpdated', () => {
+        loadFriends();
+      });
+
+      socket.on('friendStatus', ({ userId, online }) => {
+        const updated = friendsState.map((friend) =>
+          friend.id === userId ? { ...friend, online } : friend
+        );
+        // Re-render only friends list without wiping incoming requests by refreshing cleanly
+        loadFriends();
+      });
+
+      socket.on('matchWaiting', ({ message }) => {
+        isSearching = true;
+        connDot.className = 'conn-dot searching';
+        connectionStatusEl.textContent = message || 'Searching for opponent...';
+        findMatchBtn.textContent = 'Cancel Search';
+        findMatchBtn.classList.remove('btn-primary');
+        matchFeedbackEl.textContent = 'Waiting in matchmaking queue...';
+      });
+
+      socket.on('matchCancelled', () => {
+        isSearching = false;
+        connDot.className = 'conn-dot online';
+        connectionStatusEl.textContent = 'Connected — Online';
+        findMatchBtn.textContent = 'Find Match';
+        findMatchBtn.classList.add('btn-primary');
+        matchFeedbackEl.textContent = 'Matchmaking cancelled.';
+      });
+
+      socket.on('matchError', ({ message }) => {
+        matchFeedbackEl.textContent = message || 'Matchmaking error.';
+      });
+
+      socket.on('inviteSent', ({ targetUsername }) => {
+        setFriendFeedback(`Challenge sent to ${targetUsername}.`, 'success');
+      });
+
+      socket.on('inviteDeclined', ({ fromUsername }) => {
+        setFriendFeedback(`${fromUsername} declined your challenge.`, 'error');
+      });
+
+      socket.on('inviteError', ({ message }) => {
+        setFriendFeedback(message || 'Invite failed.', 'error');
+      });
+
+      socket.on('receiveInvite', ({ fromUserId, fromUsername }) => {
+        showInviteModal(fromUserId, fromUsername);
+      });
+
+      socket.on('matchFound', ({ roomId, color, opponentUsername: oppName, fen }) => {
+        isSearching = false;
+        gameMode = 'pvp';
+        currentRoomId = roomId;
+        playerColor = color;
+        opponentUsername = oppName;
+        pvpGameOver = false;
+
+        game.load(fen);
+        lastConfirmedFen = fen;
+
+        board.orientation(color === 'w' ? 'white' : 'black');
+        board.position(fen, false);
+
+        modeBadge.textContent = 'Live PvP';
+        connDot.className = 'conn-dot online';
+        connectionStatusEl.textContent = `In match vs ${oppName}`;
+        matchFeedbackEl.textContent = '';
+
+        findMatchBtn.textContent = 'In Match';
+        findMatchBtn.classList.add('btn-primary');
+        findMatchBtn.disabled = true;
+
+        matchInfoText.textContent = `Playing vs ${oppName}`;
+        matchColorBadge.textContent = color === 'w' ? 'White' : 'Black';
+        matchBanner.classList.remove('hidden');
+        hideGameOverBanner();
+
+        resignBtn.classList.remove('hidden');
+        resetBtn.classList.add('hidden');
+
+        updateStatusUI();
+        updateMoveHistory([], '');
+        loadFriends();
+      });
+
+      socket.on('moveMade', (data) => {
+        game.load(data.fen);
+        lastConfirmedFen = data.fen;
+        board.position(data.fen, true);
+
+        updateMoveHistory(data.history || [], data.pgn || '');
+
+        if (data.isGameOver) {
+          pvpGameOver = true;
+          resignBtn.classList.add('hidden');
+          findMatchBtn.disabled = false;
+          findMatchBtn.textContent = 'Find Match';
+          connectionStatusEl.textContent = 'Connected — Online';
+          loadFriends();
+
+          if (data.status === 'checkmate') {
+            const didWin = data.winner === playerColor;
+            const winnerName = didWin ? user.username : opponentUsername;
+            updateStatusUI({
+              pillText: `Checkmate! ${winnerName} wins`,
+              pillClass: 'gameover'
+            });
+            showGameOverBanner(
+              didWin
+                ? `Checkmate! You defeated ${opponentUsername}!`
+                : `Checkmate! ${opponentUsername} wins.`,
+              didWin ? 'win' : 'loss'
+            );
+          } else {
+            const drawLabel = data.reason ? `Draw — ${data.reason}` : 'Draw';
+            updateStatusUI({ pillText: drawLabel, pillClass: 'gameover' });
+            showGameOverBanner(`Game Over: ${drawLabel}`, 'draw');
+          }
+          return;
+        }
+
+        const turnColor = data.turn === 'w' ? 'White' : 'Black';
+        const isMyTurn = data.turn === playerColor;
+        const turnPrefix = isMyTurn ? `Your turn (${turnColor})` : `${opponentUsername}'s turn (${turnColor})`;
+        if (data.status === 'check') {
+          updateStatusUI({ pillText: `${turnPrefix} — Check!`, pillClass: 'check' });
+        } else {
+          updateStatusUI({ pillText: turnPrefix, pillClass: '' });
+        }
+      });
+
+      socket.on('invalidMove', ({ reason }) => {
+        game.load(lastConfirmedFen);
+        board.position(lastConfirmedFen, true);
+        if (reason) {
+          matchFeedbackEl.textContent = reason;
+        }
+      });
+
+      socket.on('gameOver', (data) => {
+        pvpGameOver = true;
+        resignBtn.classList.add('hidden');
+        findMatchBtn.disabled = false;
+        findMatchBtn.textContent = 'Find Match';
+        connectionStatusEl.textContent = 'Connected — Online';
+        loadFriends();
+
+        const didWin = data.winner === playerColor;
+        updateStatusUI({
+          pillText: data.winnerUsername ? `${data.winnerUsername} wins` : 'Game Over',
+          pillClass: 'gameover'
+        });
+        showGameOverBanner(data.message || 'Game over.', didWin ? 'win' : 'loss');
+      });
+
+      updateStatusUI();
+      updateMoveHistory();
+    }
+
+    const user = await verifySession();
+    if (user) {
+      initArena(user);
+    }
+  </script>
+</body>
+</html>

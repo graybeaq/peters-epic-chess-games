@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Online — Sign In</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-accent: #111827;
+      --card: #141b29;
+      --card-border: #243044;
+      --surface: #0e1420;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.12);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.12), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1), transparent 45%),
+        var(--bg);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--card-border);
+      color: var(--text);
+    }
+
+    .alert {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .alert.visible {
+      display: block;
+    }
+
+    .alert.error {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .alert.success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #06281e;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">&#9816;</div>
+      <div>
+        <div class="brand-title">Chess Online</div>
+        <div class="brand-subtitle">Multiplayer Arena</div>
+      </div>
+    </div>
+
+    <section class="card" id="auth-card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">
+          Log In
+        </button>
+        <button type="button" class="tab-btn" id="tab-signup" role="tab" aria-selected="false">
+          Sign Up
+        </button>
+      </div>
+
+      <div id="alert-box" class="alert" role="alert"></div>
+
+      <form id="auth-form" novalidate>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Enter your username"
+            required
+          />
+          <p class="hint hidden" id="username-hint">
+            3–30 characters (letters, numbers, underscores, hyphens).
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          />
+          <p class="hint hidden" id="password-hint">
+            Must be at least 6 characters.
+          </p>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Log In</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const authCard = document.getElementById('auth-card');
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const authForm = document.getElementById('auth-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const usernameHint = document.getElementById('username-hint');
+    const passwordHint = document.getElementById('password-hint');
+    const submitBtn = document.getElementById('submit-btn');
+    const alertBox = document.getElementById('alert-box');
+
+    let mode = 'login';
+
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = `alert visible ${type}`;
+    }
+
+    function clearAlert() {
+      alertBox.textContent = '';
+      alertBox.className = 'alert';
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      clearAlert();
+
+      const isSignup = mode === 'signup';
+      tabLogin.classList.toggle('active', !isSignup);
+      tabSignup.classList.toggle('active', isSignup);
+      tabLogin.setAttribute('aria-selected', String(!isSignup));
+      tabSignup.setAttribute('aria-selected', String(isSignup));
+
+      usernameHint.classList.toggle('hidden', !isSignup);
+      passwordHint.classList.toggle('hidden', !isSignup);
+      passwordInput.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+      submitBtn.textContent = isSignup ? 'Create Account' : 'Log In';
+    }
+
+    function showAuth() {
+      authCard.classList.remove('hidden');
+    }
+
+    function clearSession() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+    }
+
+    tabLogin.addEventListener('click', () => setMode('login'));
+    tabSignup.addEventListener('click', () => setMode('signup'));
+
+    authForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearAlert();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showAlert('Please enter both username and password.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = mode === 'signup' ? 'Creating Account...' : 'Logging In...';
+
+      try {
+        const endpoint = mode === 'signup' ? '/api/register' : '/api/login';
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          showAlert(data.error || 'Authentication failed. Please try again.', 'error');
+          return;
+        }
+
+        if (mode === 'signup') {
+          setMode('login');
+          usernameInput.value = data.username || username;
+          passwordInput.value = '';
+          showAlert('Account created! Please log in with your new credentials.', 'success');
+          passwordInput.focus();
+          return;
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('username', data.username);
+        passwordInput.value = '';
+        window.location.href = '/game.html';
+      } catch (err) {
+        showAlert('Network error. Please check that the server is running.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === 'signup' ? 'Create Account' : 'Log In';
+      }
+    });
+
+    async function restoreSession() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showAuth();
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (!response.ok) {
+          clearSession();
+          showAuth();
+          return;
+        }
+
+        const user = await response.json();
+        localStorage.setItem('username', user.username);
+        window.location.replace('/game.html');
+      } catch (err) {
+        showAuth();
+      }
+    }
+
+    restoreSession();
+  </script>
+</body>
+</html>
